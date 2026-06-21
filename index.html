@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0a10">
+<title>Apurba AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; }
+
+  :root {
+    --bg: #0a0a10;
+    --panel: #14141d;
+    --panel-2: #1c1c28;
+    --border: #2a2a3a;
+    --purple: #7c6af7;
+    --blue: #5b8cff;
+    --green: #50fa7b;
+    --text: #e8e8f0;
+    --muted: #7a7a95;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 10% -10%, rgba(124,106,247,0.16), transparent 42%),
+      radial-gradient(circle at 105% 110%, rgba(80,250,123,0.10), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Hind Siliguri', 'Segoe UI', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    background: rgba(20,20,29,0.75);
+    backdrop-filter: blur(10px);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 26px; height: 26px; display: block; }
+  .app-name { font-size: 18px; font-weight: 700; }
+  .dev-name { font-size: 11px; color: var(--green); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .status-dot {
+    width: 8px; height: 8px; background: var(--green); border-radius: 50%;
+    display: inline-block; margin-right: 5px; animation: pulseDot 2s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(80,250,123,0.55); }
+    70% { box-shadow: 0 0 0 6px rgba(80,250,123,0); }
+  }
+  .status { font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+
+  /* ===== Chat area ===== */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .welcome { text-align: center; margin: 20px auto 10px; }
+  .welcome .big-logo svg { width: 54px; height: 54px; }
+  .welcome h2 { font-size: 24px; margin: 12px 0 6px; font-weight: 700; }
+  .welcome p { color: var(--muted); font-size: 13px; max-width: 280px; margin: 0 auto; }
+
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .chip {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    font-size: 12px; padding: 9px 14px; border-radius: 20px; cursor: pointer; transition: .15s;
+  }
+  .chip:hover { border-color: var(--purple); transform: translateY(-1px); }
+
+  .msg-row { display: flex; flex-direction: column; max-width: 82%; animation: fadeInUp .25s ease; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.bot  { align-self: flex-start; align-items: flex-start; flex-direction: row; gap: 8px; max-width: 88%; }
+
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--panel-2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+  .avatar svg { width: 14px; height: 14px; display: block; }
+  .bot-content { display: flex; flex-direction: column; flex: 1; min-width: 0; align-items: flex-start; }
+
+  .msg-meta { font-size: 10px; color: var(--muted); margin-bottom: 4px; padding: 0 4px; }
+  .msg-row.user .msg-meta { color: var(--purple); }
+  .msg-row.bot  .msg-meta { color: var(--green); }
+
+  .bubble { padding: 12px 16px; line-height: 1.65; font-size: 14px; word-break: break-word; }
+  .msg-row.user .bubble { background: #262637; color: #d4d4ec; border: 1px solid rgba(124,106,247,0.18); border-radius: 16px 16px 4px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+  .msg-row.bot  .bubble { background: #161f1a; color: #b8f0c8; border: 1px solid rgba(80,250,123,0.14); border-radius: 4px 16px 16px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+
+  .bubble pre { background: rgba(0,0,0,0.35); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; }
+  .bubble code { font-family: 'Courier New', monospace; background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .bubble pre code { background: none; padding: 0; }
+  .bubble ul { margin: 6px 0 6px 18px; }
+  .bubble li { margin-bottom: 4px; }
+
+  .msg-image { max-width: 220px; border-radius: 14px; margin-bottom: 6px; display: block; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+
+  .msg-actions { display: flex; gap: 4px; margin-top: 4px; padding: 0 4px; }
+  .icon-btn { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 3px 6px; border-radius: 6px; transition: .15s; }
+  .icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+  .icon-btn.active { color: var(--green); }
+
+  /* voice message bubble */
+  .voice-bubble { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+  .voice-play-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--purple); border: none; color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .voice-wave { display: flex; align-items: center; gap: 2px; height: 22px; flex: 1; }
+  .voice-wave span { width: 3px; background: rgba(212,212,236,0.45); border-radius: 2px; display: block; }
+  .voice-duration { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .voice-transcript { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 4px; padding: 0 4px; max-width: 240px; text-align: right; }
+
+  .typing-dots span {
+    display: inline-block; width: 8px; height: 8px;
+    background: var(--green); border-radius: 50%; margin: 0 2px;
+    animation: bounce 1s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+
+  /* ===== Input area ===== */
+  .input-area { background: rgba(20,20,29,0.75); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 12px 16px; }
+
+  .attachment-preview { display: none; align-items: center; gap: 8px; margin-bottom: 8px; background: var(--panel-2); padding: 8px; border-radius: 12px; width: fit-content; }
+  #attachThumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; display: block; }
+  .remove-attach { background: rgba(255,255,255,0.08); border: none; color: var(--text); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px; }
+
+  .input-row {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--panel-2); border-radius: 26px; padding: 6px 6px 6px 10px;
+    border: 1px solid transparent; transition: border-color .2s, box-shadow .2s;
+  }
+  .input-row:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,106,247,0.15); }
+
+  textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; font-family: inherit;
+    resize: none; max-height: 120px; line-height: 1.5; padding: 8px 6px;
+  }
+  textarea::placeholder { color: var(--muted); }
+
+  .input-row .icon-circle-btn {
+    width: 36px; height: 36px; background: transparent; border: none; color: var(--muted);
+    font-size: 17px; cursor: pointer; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; transition: .15s; flex-shrink: 0;
+  }
+  .input-row .icon-circle-btn:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+  .input-row .icon-circle-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .send-btn {
+    width: 38px; height: 38px; background: var(--purple); border: none;
+    border-radius: 50%; color: white; font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s; flex-shrink: 0;
+  }
+  .send-btn:hover { background: #6a5ae0; }
+  .send-btn:disabled { background: #3a3a4a; cursor: not-allowed; }
+
+  .recording-row {
+    display: none; align-items: center; justify-content: space-between;
+    background: var(--panel-2); border-radius: 26px; padding: 6px 10px;
+  }
+  .rec-indicator { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .rec-dot { width: 10px; height: 10px; background: #ff5566; border-radius: 50%; animation: recPulse 1s infinite; }
+  @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .icon-circle-btn { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-circle-btn.cancel { background: #3a2230; color: #ff8fa3; }
+  .icon-circle-btn.confirm { background: var(--green); color: #0a0a10; }
+
+  .hint { text-align: center; font-size: 10px; color: var(--muted); margin-top: 6px; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #3a3a4a; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- গ্রেডিয়েন্ট স্পার্কল আইকন (Apurba AI-র নতুন আইকন) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c6af7"/>
+      <stop offset="55%" stop-color="#5b8cff"/>
+      <stop offset="100%" stop-color="#50fa7b"/>
+    </linearGradient>
+  </defs>
+  <symbol id="apurbaSparkle" viewBox="0 0 24 24">
+    <path d="M12 1.5C12.55 7.2 14.4 9.6 19.8 10.5C14.4 11.4 12.55 13.8 12 19.5C11.45 13.8 9.6 11.4 4.2 10.5C9.6 9.6 11.45 7.2 12 1.5Z" fill="url(#sparkleGrad)"/>
+  </symbol>
+</svg>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <svg class="logo-icon"><use href="#apurbaSparkle"></use></svg>
+    <div>
+      <div class="app-name">Apurba AI</div>
+      <div class="dev-name">by MR. APURBA</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" id="autoVoiceBtn" title="বটের রিপ্লাই ভয়েসে শুনুন">🔈</button>
+    <div class="status">
+      <span class="status-dot"></span>
+      <span id="statusText">অনলাইন</span>
+    </div>
+  </div>
+</div>
+
+<div class="chat-area" id="chatArea">
+  <div class="welcome" id="welcomeCard">
+    <div class="big-logo"><svg><use href="#apurbaSparkle"></use></svg></div>
+    <h2>Apurba AI</h2>
+    <p>আপনার স্মার্ট AI সহকারী — লিখে, কথা বলে অথবা ছবি দিয়ে জিজ্ঞেস করুন</p>
+    <p style="margin-top:6px; color:#50fa7b; font-size:12px;">by MR. APURBA</p>
+    <div class="suggestions">
+      <button class="chip" data-text="বাংলায় একটা ছোট মজার গল্প লিখে দাও" onclick="useSuggestion(this)">📝 গল্প লিখো</button>
+      <button class="chip" data-text="আমার জন্য একটা সহজ ও পুষ্টিকর রেসিপি সাজেস্ট করো" onclick="useSuggestion(this)">🍲 রেসিপি সাজেশন</button>
+      <button class="chip" data-text="আমি একটা ছবি পাঠাচ্ছি, এটা ভালোভাবে ব্যাখ্যা করে দাও" onclick="useSuggestion(this)">🖼️ ছবি বিশ্লেষণ</button>
+      <button class="chip" data-text="একটা পাইথন কোডের বাগ খুঁজে বের করতে সাহায্য করো" onclick="useSuggestion(this)">💻 কোড সাহায্য</button>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="attachment-preview" id="attachPreview">
+    <img id="attachThumb" src="" alt="preview">
+    <button class="remove-attach" id="removeAttachBtn">✕</button>
+  </div>
+
+  <div class="input-row" id="inputRow">
+    <button class="icon-circle-btn" id="attachBtn" title="ছবি যুক্ত করুন">📎</button>
+    <input type="file" id="imageInput" accept="image/*" style="display:none;">
+    <textarea id="userInput" rows="1" placeholder="এখানে লিখুন..."
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="icon-circle-btn" id="micBtn" title="ভয়েস মেসেজ">🎤</button>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+  </div>
+
+  <div class="recording-row" id="recordingRow">
+    <button class="icon-circle-btn cancel" id="cancelRecBtn" title="বাতিল করুন">🗑️</button>
+    <div class="rec-indicator">
+      <span class="rec-dot"></span>
+      <span id="recTimer">00:00</span>
+      <span style="color:var(--muted); font-size:12px;">শুনছি...</span>
+    </div>
+    <button class="icon-circle-btn confirm" id="confirmRecBtn" title="পাঠান">✔</button>
+  </div>
+
+  <div class="hint">Enter = পাঠান • Shift+Enter = নতুন লাইন • 🎤 = ভয়েস মেসেজ • 📎 = ছবি</div>
+</div>
+
+<script>
+  let isLoading = false;
+  let messages = [];
+  let autoVoice = false;
+  let pendingImage = null;
+
+  // ---------- ছোটখাটো সাহায্যকারী ফাংশন ----------
+  function getTime() {
+    return new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+  }
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hideWelcome() {
+    const w = document.getElementById('welcomeCard');
+    if (w) w.style.display = 'none';
+  }
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+  function useSuggestion(btn) {
+    const input = document.getElementById('userInput');
+    input.value = btn.dataset.text;
+    autoResize(input);
+    input.focus();
+  }
+
+  // হালকা markdown -> HTML (bold, italic, code, bullet list)
+  function renderMarkdown(raw) {
+    const segments = raw.split('```');
+    let html = '';
+    segments.forEach((part, i) => {
+      if (i % 2 === 1) {
+        html += `<pre><code>${escapeHtml(part.trim())}</code></pre>`;
+        return;
+      }
+      let seg = escapeHtml(part);
+      seg = seg.replace(/`([^`]+)`/g, '<code>$1</code>');
+      seg = seg.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      seg = seg.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      seg = seg.split('\n').map(line => {
+        const m = line.match(/^[-•]\s+(.+)/);
+        return m ? `<li>${m[1]}</li>` : line;
+      }).join('\n');
+      seg = seg.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, match => `<ul>${match.replace(/\n/g, '')}</ul>`);
+      seg = seg.replace(/\n/g, '<br>');
+      html += seg;
+    });
+    return html;
+  }
+
+  // ---------- মেসেজ রেন্ডারিং ----------
+  function addUserMessage(text, imageDataUrl) {
+    const chat = document.getElementById('chatArea');
+    const row = document.createElement('div');
+    row.className = 'msg-row user';
+    const imgHtml = imageDataUrl ? `<img class="msg-image" src="${imageDataUrl}" alt="পাঠানো ছবি">` : '';
+    const textHtml = text ? `<div class="bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>` : '';
+    row.innerHTML = `<div class="msg-meta">আপনি • ${getTime()}</div>${imgHtml}${textHtml}`;
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addUserVoiceMessage(url, durationSec, transcript) {
+    const chat = document.getElementById('chatArea');
+    const row = document.createElement('div');
+    row.className = 'msg-row user';
+    const m = String(Math.floor(durationSec / 60)).padStart(2, '0');
+    const s = String(durationSec % 60).padStart(2, '0');
+    const bars = Array.from({ length: 22 }, () => Math.floor(Math.random() * 16 + 6));
+    const waveHtml = bars.map(h => `<span style="height:${h}px"></span>`).join('');
+    const transcriptHtml = transcript
+      ? `<div class="voice-transcript">🗣️ ${escapeHtml(transcript)}</div>`
+      : `<div class="voice-transcript">🗣️ ট্রান্সক্রিপ্ট পাওয়া যায়নি</div>`;
+    row.innerHTML = `
+      <div class="msg-meta">আপনি • ${getTime()}</div>
+      <div class="bubble voice-bubble">
+        <button class="voice-play-btn">▶</button>
+        <div class="voice-wave">${waveHtml}</div>
+        <span class="voice-duration">${m}:${s}</span>
+      </div>
+      ${transcriptHtml}
+      <audio class="voice-audio" src="${url}" style="display:none;"></audio>`;
+    chat.appendChild(row);
+    const playBtn = row.querySelector('.voice-play-btn');
+    const audio = row.querySelector('.voice-audio');
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) { audio.play(); playBtn.textContent = '⏸'; }
+      else { audio.pause(); playBtn.textContent = '▶'; }
+    });
+    audio.addEventListener('ended', () => { playBtn.textContent = '▶'; });
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addBotMessage(text) {
+    const chat = document.getElementById('chatArea');
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    row.innerHTML = `
+      <div class="avatar"><svg><use href="#apurbaSparkle"></use></svg></div>
+      <div class="bot-content">
+        <div class="msg-meta">Apurba AI • ${getTime()}</div>
+        <div class="bubble">${renderMarkdown(text)}</div>
+        <div class="msg-actions">
+          <button class="icon-btn speak-btn" title="শুনুন">🔊</button>
+          <button class="icon-btn copy-btn" title="কপি করুন">📋</button>
+        </div>
+      </div>`;
+    chat.appendChild(row);
+    const speakBtn = row.querySelector('.speak-btn');
+    const copyBtn = row.querySelector('.copy-btn');
+    speakBtn.addEventListener('click', () => toggleSpeak(text, speakBtn));
+    copyBtn.addEventListener('click', () => copyText(text, copyBtn));
+    chat.scrollTop = chat.scrollHeight;
+    return row;
+  }
+
+  function addTyping() {
+    const chat = document.getElementById('chatArea');
+    const row = document.createElement('div');
+    row.className = 'msg-row bot'; row.id = 'typingRow';
+    row.innerHTML = `
+      <div class="avatar"><svg><use href="#apurbaSparkle"></use></svg></div>
+      <div class="bot-content">
+        <div class="msg-meta">Apurba AI</div>
+        <div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+      </div>`;
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function removeTyping() {
+    const t = document.getElementById('typingRow');
+    if (t) t.remove();
+  }
+
+  // ---------- ভয়েস আউটপুট (TTS) ও কপি ----------
+  let currentSpeakBtn = null;
+  function toggleSpeak(text, btn) {
+    if (window.speechSynthesis.speaking && currentSpeakBtn === btn) {
+      window.speechSynthesis.cancel();
+      btn.textContent = '🔊';
+      currentSpeakBtn = null;
+      return;
+    }
+    window.speechSynthesis.cancel();
+    if (currentSpeakBtn) currentSpeakBtn.textContent = '🔊';
+    const plain = text.replace(/[*`_#]/g, '');
+    const utter = new SpeechSynthesisUtterance(plain);
+    utter.lang = /[\u0980-\u09FF]/.test(plain) ? 'bn-BD' : 'en-US';
+    utter.onend = () => { btn.textContent = '🔊'; currentSpeakBtn = null; };
+    currentSpeakBtn = btn;
+    btn.textContent = '⏸';
+    window.speechSynthesis.speak(utter);
+  }
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✅';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }).catch(() => {});
+  }
+
+  // ---------- ছবি অ্যাটাচমেন্ট ----------
+  const attachBtn = document.getElementById('attachBtn');
+  const imageInput = document.getElementById('imageInput');
+  const attachPreview = document.getElementById('attachPreview');
+  const attachThumb = document.getElementById('attachThumb');
+  const removeAttachBtn = document.getElementById('removeAttachBtn');
+
+  attachBtn.addEventListener('click', () => imageInput.click());
+  imageInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      pendingImage = { dataUrl, base64: dataUrl.split(',')[1], mediaType: file.type };
+      attachThumb.src = dataUrl;
+      attachPreview.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  });
+  removeAttachBtn.addEventListener('click', () => {
+    pendingImage = null;
+    imageInput.value = '';
+    attachPreview.style.display = 'none';
+  });
+
+  // ---------- অটো-ভয়েস টগল ----------
+  const autoVoiceBtn = document.getElementById('autoVoiceBtn');
+  autoVoiceBtn.addEventListener('click', () => {
+    autoVoice = !autoVoice;
+    autoVoiceBtn.textContent = autoVoice ? '🔊' : '🔈';
+    autoVoiceBtn.classList.toggle('active', autoVoice);
+  });
+
+  // ---------- টেক্সট/ছবি পাঠানো ----------
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text && !pendingImage) return;
+
+    hideWelcome();
+    const imageToSend = pendingImage;
+    input.value = ''; input.style.height = 'auto';
+    attachPreview.style.display = 'none';
+    imageInput.value = '';
+    pendingImage = null;
+
+    addUserMessage(text, imageToSend ? imageToSend.dataUrl : null);
+
+    if (imageToSend) {
+      messages.push({
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: imageToSend.mediaType, data: imageToSend.base64 } },
+          { type: 'text', text: text || 'এই ছবিটা ভালোভাবে ব্যাখ্যা করো।' }
+        ]
+      });
+    } else {
+      messages.push({ role: 'user', content: text });
+    }
+
+    await getAIResponse();
+  }
+
+  // ---------- ভয়েস মেসেজ রেকর্ডিং ----------
+  const micBtn = document.getElementById('micBtn');
+  const inputRow = document.getElementById('inputRow');
+  const recordingRow = document.getElementById('recordingRow');
+  const recTimerEl = document.getElementById('recTimer');
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordSeconds = 0;
+  let recordTimerInterval = null;
+  let recognition = null;
+  let finalTranscript = '';
+
+  micBtn.addEventListener('click', startRecording);
+  document.getElementById('cancelRecBtn').addEventListener('click', cancelRecording);
+  document.getElementById('confirmRecBtn').addEventListener('click', confirmRecording);
+
+  async function startRecording() {
+    if (isLoading) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+      mediaRecorder.start();
+
+      finalTranscript = '';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        recognition = new SR();
+        recognition.lang = 'bn-BD';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (e) => {
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + ' ';
+          }
+        };
+        recognition.onerror = () => {};
+        try { recognition.start(); } catch (err) {}
+      } else {
+        recognition = null;
+      }
+
+      recordSeconds = 0;
+      updateRecTimer();
+      recordTimerInterval = setInterval(() => { recordSeconds++; updateRecTimer(); }, 1000);
+
+      inputRow.style.display = 'none';
+      recordingRow.style.display = 'flex';
+    } catch (err) {
+      alert('মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি। ব্রাউজার সেটিংসে পারমিশন দিন।');
+    }
+  }
+
+  function updateRecTimer() {
+    const m = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+    const s = String(recordSeconds % 60).padStart(2, '0');
+    recTimerEl.textContent = `${m}:${s}`;
+  }
+
+  function stopRecordingUI() {
+    clearInterval(recordTimerInterval);
+    if (recognition) { try { recognition.stop(); } catch (e) {} }
+    inputRow.style.display = 'flex';
+    recordingRow.style.display = 'none';
+  }
+
+  function cancelRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.onstop = () => { mediaRecorder.stream.getTracks().forEach(t => t.stop()); };
+      mediaRecorder.stop();
+    }
+    stopRecordingUI();
+  }
+
+  function confirmRecording() {
+    if (!mediaRecorder || mediaRecorder.state === 'inactive') { stopRecordingUI(); return; }
+    const durationAtStop = recordSeconds;
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      setTimeout(() => {
+        const transcript = finalTranscript.trim();
+        hideWelcome();
+        addUserVoiceMessage(url, durationAtStop, transcript);
+        messages.push({
+          role: 'user',
+          content: transcript || '[একটি ভয়েস মেসেজ পাঠানো হয়েছে, কিন্তু টেক্সট ট্রান্সক্রিপ্ট পাওয়া যায়নি — দয়া করে সংক্ষেপে জানাও যে তুমি বুঝতে পারোনি এবং আবার লিখে/বলে জানাতে বলো]'
+        });
+        getAIResponse();
+      }, 300);
+    };
+    mediaRecorder.stop();
+    stopRecordingUI();
+  }
+
+  // ---------- Claude API কল ----------
+  async function getAIResponse() {
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+    micBtn.disabled = true;
+    document.getElementById('statusText').textContent = 'ভাবছি...';
+    addTyping();
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': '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',
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system: 'তুমি Apurba AI। তোমাকে MR. APURBA বানিয়েছে। তুমি বাংলায় কথা বলো এবং সহজ, বন্ধুত্বপূর্ণ ভাষায় সাহায্য করো। ব্যবহারকারী ছবি পাঠালে তা মনোযোগ দিয়ে বিশ্লেষণ করে বলে দাও। ব্যবহারকারী ভয়েস মেসেজ পাঠালে সেটার লেখ্য ট্রান্সক্রিপ্ট অনুযায়ী স্বাভাবিকভাবে উত্তর দাও।',
+          messages: messages
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const reply = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+      messages.push({ role: 'assistant', content: reply });
+      removeTyping();
+      const row = addBotMessage(reply);
+      if (autoVoice) {
+        const speakBtn = row.querySelector('.speak-btn');
+        toggleSpeak(reply, speakBtn);
+      }
+      document.getElementById('statusText').textContent = 'অনলাইন';
+
+    } catch (err) {
+      removeTyping();
+      addBotMessage('❌ সমস্যা হয়েছে: ' + err.message);
+      document.getElementById('statusText').textContent = 'ত্রুটি';
+    }
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    micBtn.disabled = false;
+  }
+
+  window.onload = () => {
+    addBotMessage('আসসালামুয়ালাইকুম! আমি Apurba AI। লিখে, ছবি পাঠিয়ে বা ভয়েস মেসেজে বলুন — আমি সাহায্য করছি। 😊');
+  };
+
+  // ---------- PWA: সার্ভিস ওয়ার্কার রেজিস্ট্রেশন ----------
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+
+</script>
+</body>
+</html>
